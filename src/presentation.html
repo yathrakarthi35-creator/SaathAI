@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaathAI Pitch Deck — GDG Coimbatore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0F172A;
+            --bg-card: #1E293B;
+            --accent-gold: #F59E0B;
+            --accent-teal: #0D9488;
+            --accent-red: #EF4444;
+            --text-light: #F8FAFC;
+            --text-muted: #94A3B8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Nav Bar */
+        header {
+            height: 60px;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slide-counter {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 16px;
+            border-radius: 20px;
+        }
+
+        .nav-controls button {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-light);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .nav-controls button:hover {
+            background: var(--accent-gold);
+            color: #000;
+        }
+
+        /* Slide Viewport */
+        .slide-viewport {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            max-width: 1150px;
+            height: 100%;
+            max-height: 620px;
+            opacity: 0;
+            transform: scale(0.96);
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        /* Slide Typography */
+        .category-tag {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent-teal);
+            margin-bottom: 12px;
+        }
+
+        .slide-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        .title-gold {
+            color: var(--accent-gold);
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        /* Glass Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-amber {
+            border-top: 4px solid var(--accent-gold);
+        }
+
+        .card-teal {
+            border-top: 4px solid var(--accent-teal);
+        }
+
+        .card-red {
+            border-top: 4px solid var(--accent-red);
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-light);
+        }
+
+        .card p, .card ul {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        .card ul {
+            list-style-type: none;
+        }
+
+        .card ul li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .card ul li::before {
+            content: "•";
+            color: var(--accent-gold);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Stat Numbers */
+        .stat-number {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        .stat-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Journey Timeline */
+        .timeline-step {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .timeline-time {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 6px;
+        }
+
+        /* Speaker Note Bar */
+        footer {
+            height: 50px;
+            background: rgba(15, 23, 42, 0.95);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        footer span {
+            color: var(--accent-gold);
+            font-weight: 700;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <span>🏛️</span> SaathAI · தமிழ்நாடு
+        </div>
+        <div class="slide-counter" id="slide-counter">Slide 1 of 10</div>
+        <div class="nav-controls">
+            <button onclick="prevSlide()">← Prev</button>
+            <button onclick="nextSlide()">Next →</button>
+        </div>
+    </header>
+
+    <div class="slide-viewport">
+
+        <!-- SLIDE 1: TITLE -->
+        <div class="slide active">
+            <div class="category-tag">GDG Coimbatore | Tech for Good: Built with AI</div>
+            <h1 class="slide-title" style="font-size: 3.5rem;">
+                SaathAI <span class="title-gold">· தமிழ்நாடு</span>
+            </h1>
+            <p style="font-size: 1.4rem; color: var(--text-muted); margin-bottom: 30px; max-width: 800px;">
+                World's First Trauma-Informed Governance AI for Disaster Relief — Covering all 38 Districts of Tamil Nadu.
+            </p>
+            <div class="grid-3" style="max-width: 900px;">
+                <div class="card card-amber">
+                    <h3>🗣️ Native Voice</h3>
+                    <p>Dictate stories in natural spoken Tamil across 4 regional dialects.</p>
+                </div>
+                <div class="card card-teal">
+                    <h3>❤️ Trauma Engine</h3>
+                    <p>Gemini AI detects emotional distress & auto-adapts interface empathy.</p>
+                </div>
+                <div class="card card-amber">
+                    <h3>📍 Land Survey Cluster</h3>
+                    <p>Aggregates multi-merchant claims by Land Survey No (142/3B) into one email!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: THE PROBLEM -->
+        <div class="slide">
+            <div class="category-tag">Problem & Real Evidence</div>
+            <h2 class="slide-title">Ramesh's Crisis & The <span class="title-gold">86% Systemic Drop-off</span></h2>
+            <div class="grid-2">
+                <div class="card card-amber">
+                    <h3>👤 Meet Ramesh (Cuddalore Shopkeeper)</h3>
+                    <ul>
+                        <li>Grocery store inundated by 3ft floodwaters. Lost ₹50,000 in rice bags & billing gear.</li>
+                        <li>Entitled to ₹20,000 SDRF government relief grant.</li>
+                        <li>Speaks only Tamil; cannot fill English/bureaucratic forms.</li>
+                        <li>Faced 3 office visits & ₹1,500 middleman demands.</li>
+                    </ul>
+                </div>
+                <div class="card card-red">
+                    <h3>⚠️ The Statewide Administrative Disaster</h3>
+                    <ul>
+                        <li><strong>86% Claim Failure Rate</strong>: Over 8/10 affected shopkeepers abandon claims.</li>
+                        <li><strong>Inaccessible Portals</strong>: Complex legal jargon & multi-page PDF forms.</li>
+                        <li><strong>Lost Stock Receipts</strong>: Invoices destroyed in floodwaters leave citizens helpless.</li>
+                        <li><strong>Middleman Broker Exploitation</strong>: Agents charge ₹1,000–₹2,000 per application.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: THE SOLUTION -->
+        <div class="slide">
+            <div class="category-tag">The AI Solution</div>
+            <h2 class="slide-title">SaathAI: Voice-First, <span class="title-gold">Trauma-Informed Governance</span></h2>
+            <div class="grid-3">
+                <div class="card card-amber">
+                    <h3>1. Speak in Tamil</h3>
+                    <p>Ramesh taps record on WhatsApp or Web and dictates his loss story naturally in colloquial Tamil.</p>
+                </div>
+                <div class="card card-teal">
+                    <h3>2. Gemini Trauma AI</h3>
+                    <p>Gemini analyzes emotional indicators (grief, fear, shock) and generates warm native Tamil empathy.</p>
+                </div>
+                <div class="card card-amber">
+                    <h3>3. 4-Min Petition PDF</h3>
+                    <p>Generates official TN Revenue SDRF Annexure-IV Petition + Land Survey Cluster email to Tahsildar!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: ARCHITECTURE -->
+        <div class="slide">
+            <div class="category-tag">Technical Architecture</div>
+            <h2 class="slide-title">End-to-End <span class="title-gold">AI Pipeline</span></h2>
+            <div class="grid-2">
+                <div class="card card-teal">
+                    <h3>Layer 1: Voice & Dialect Intake</h3>
+                    <p>Web Speech API & WhatsApp Audio parsing. Recognizes dialect nuances across Kongu, Madras, Nellai, and Delta Tamil.</p>
+                </div>
+                <div class="card card-amber">
+                    <h3>Layer 2: Gemini 1.5 Trauma Engine</h3>
+                    <p>Extracts distress score, emotional indicators, itemized loss list, and formats SDRF legal petition.</p>
+                </div>
+                <div class="card card-amber">
+                    <h3>Layer 3: Land Survey Cluster Engine</h3>
+                    <p>Normalizes Land Survey No. (142/3B) and groups multi-merchant flood claims into single officer alerts.</p>
+                </div>
+                <div class="card card-teal">
+                    <h3>Layer 4: Government Dispatch</h3>
+                    <p>Dispatches SMS claim code + EmailJS alert to Revenue Inspector (RI) and Tahsildar.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: SCALE & FERMI MODEL -->
+        <div class="slide">
+            <div class="category-tag">Statewide Scale & Economic Impact</div>
+            <h2 class="slide-title">Impact Across All <span class="title-gold">38 Districts of Tamil Nadu</span></h2>
+            <div class="grid-4">
+                <div class="card card-amber">
+                    <div class="stat-number">320K</div>
+                    <div class="stat-label">Affected Shopkeepers</div>
+                    <div class="stat-desc">Per major monsoon season</div>
+                </div>
+                <div class="card card-teal">
+                    <div class="stat-number">75%</div>
+                    <div class="stat-label">Target Claim Completion</div>
+                    <div class="stat-desc">Up from 14% historical baseline</div>
+                </div>
+                <div class="card card-amber">
+                    <div class="stat-number">₹351Cr</div>
+                    <div class="stat-label">SDRF Relief Unlocked</div>
+                    <div class="stat-desc">$42.1M USD injected into local economy</div>
+                </div>
+                <div class="card card-teal">
+                    <div class="stat-number">₹36Cr</div>
+                    <div class="stat-label">Broker Fees Saved</div>
+                    <div class="stat-desc">Direct savings in citizens' pockets</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: LAND SURVEY CLUSTER INNOVATION -->
+        <div class="slide">
+            <div class="category-tag">Key Innovation</div>
+            <h2 class="slide-title">Land Survey No. & <span class="title-gold">Community Email Aggregation</span></h2>
+            <div class="grid-2">
+                <div class="card card-amber">
+                    <h3>📌 Land Survey No. (நில அளவை எண்) Intake</h3>
+                    <ul>
+                        <li>Captures Survey No. (e.g. 142/3B) / Patta No. for 100% legal alignment with TN Revenue Land Records (land.tn.gov.in).</li>
+                        <li>Eliminates verification delays by letting Revenue Inspectors pinpoint flooded land parcels instantly.</li>
+                    </ul>
+                </div>
+                <div class="card card-red">
+                    <h3>🚨 Consolidated Survey Cluster Email</h3>
+                    <ul>
+                        <li>Detects when multiple shopkeepers file claims for the <strong>SAME Survey Number</strong>.</li>
+                        <li>Groups all shopkeeper petitions for Survey No. 142/3B into <strong>ONE urgent email notification</strong> to the Tahsildar/RI!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: DEPLOYMENT BLUEPRINT -->
+        <div class="slide">
+            <div class="category-tag">Go-To-Market & Distribution</div>
+            <h2 class="slide-title">How SaathAI Reaches <span class="title-gold">Citizens Post-Hackathon</span></h2>
+            <div class="grid-4">
+                <div class="card card-amber">
+                    <h3>1. Merchant Guilds</h3>
+                    <p>TN Vanigar Sangam (1,500+ chapters across 312 Taluks) WhatsApp broadcasts.</p>
+                </div>
+                <div class="card card-teal">
+                    <h3>2. WhatsApp Voice Bot</h3>
+                    <p>Zero-install audio note parsing. Citizen sends audio, gets PDF petition back.</p>
+                </div>
+                <div class="card card-amber">
+                    <h3>3. e-Sevai Kiosks</h3>
+                    <p>12,500 Common Service Centers + NGO field tablets in relief camps.</p>
+                </div>
+                <div class="card card-teal">
+                    <h3>4. QR Flysheets</h3>
+                    <p>Posters at Revenue Offices: "தமிழில் பேசுங்கள் — நிவாரண மனு தயார்!".</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: RAMESH'S JOURNEY -->
+        <div class="slide">
+            <div class="category-tag">User Experience</div>
+            <h2 class="slide-title">Ramesh's <span class="title-gold">4-Minute Journey</span></h2>
+            <div class="grid-4" style="grid-template-columns: repeat(5, 1fr);">
+                <div class="timeline-step">
+                    <div class="timeline-time">Min 0:00</div>
+                    <h4>Discovery</h4>
+                    <p style="font-size:0.8rem; margin-top:6px; color:var(--text-muted);">WhatsApp link from Traders Guild.</p>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-time">Min 0:30</div>
+                    <h4>Voice Input</h4>
+                    <p style="font-size:0.8rem; margin-top:6px; color:var(--text-muted);">Speaks 45s loss story in Tamil.</p>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-time">Min 1:30</div>
+                    <h4>AI Empathy</h4>
+                    <p style="font-size:0.8rem; margin-top:6px; color:var(--text-muted);">UI simplifies & speaks Tamil empathy.</p>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-time">Min 2:30</div>
+                    <h4>Quick Inputs</h4>
+                    <p style="font-size:0.8rem; margin-top:6px; color:var(--text-muted);">Name, District, Survey No 142/3B, Loss.</p>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-time">Min 3:45</div>
+                    <h4>Fulfillment</h4>
+                    <p style="font-size:0.8rem; margin-top:6px; color:var(--text-muted);">SDRF PDF + Ref ID + Email to Officer!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: SDGS & COMPLIANCE -->
+        <div class="slide">
+            <div class="category-tag">SDG & Compliance</div>
+            <h2 class="slide-title">Security & <span class="title-gold">UN Sustainable Development Goals</span></h2>
+            <div class="grid-2">
+                <div class="card card-teal">
+                    <h3>🔒 Privacy & Security</h3>
+                    <p>Client-side API key & claim generation. Zero persistent cloud storage of sensitive citizen data. Compliant with DPDP Act 2023.</p>
+                </div>
+                <div class="card card-amber">
+                    <h3>⚡ 24-Hour Feasibility</h3>
+                    <p>Working core prototype built in 24 hours. Deployable via NGO partners (SEEDS / AID India) within 7 days.</p>
+                </div>
+                <div class="card card-amber">
+                    <h3>⚖️ UN SDG 16.3 & 16.6</h3>
+                    <p>Equal access to justice and accountable, inclusive public institutions for vulnerable communities.</p>
+                </div>
+                <div class="card card-teal">
+                    <h3>💚 UN SDG 3 & 10</h3>
+                    <p>Trauma-aware design for mental health protection + reduced inequality for non-English/illiterate citizens.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: CONCLUSION -->
+        <div class="slide">
+            <div class="category-tag">Conclusion</div>
+            <h1 class="slide-title" style="font-size: 2.8rem; line-height: 1.3;">
+                “Disasters don't ask for paperwork.<br>
+                Accessing relief shouldn't require a <span class="title-gold">degree in bureaucracy.</span>”
+            </h1>
+            <p style="font-size: 1.3rem; color: var(--text-muted); margin-bottom: 30px;">
+                SaathAI is ready to ensure no citizen in Tamil Nadu faces the system alone.
+            </p>
+            <div class="card card-amber" style="max-width: 600px; padding: 20px 30px;">
+                <h3 style="color: var(--accent-gold); font-size: 1.4rem;">Thank You! | Questions & Q&A</h3>
+                <p>SaathAI v2.1 Statewide Edition — GDG Coimbatore</p>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <span>SPEAKER NOTE:</span> Use Arrow Keys (← / →) to navigate slides. Live prototype running on index.html.
+    </footer>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const counter = document.getElementById('slide-counter');
+
+        function updateSlide() {
+            slides.forEach((s, idx) => {
+                s.classList.toggle('active', idx === currentSlide);
+            });
+            counter.textContent = `Slide ${currentSlide + 1} of ${slides.length}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') nextSlide();
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+            if (e.key === 'Home') { currentSlide = 0; updateSlide(); }
+            if (e.key === 'End') { currentSlide = slides.length - 1; updateSlide(); }
+        });
+    </script>
+</body>
+</html>

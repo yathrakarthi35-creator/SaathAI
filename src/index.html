@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SaathAI — No One Should Face the System Alone</title>
+    <meta name="description" content="SaathAI helps trauma-affected citizens access government services through voice, in their language, with AI compassion.">
+    <meta name="theme-color" content="#F59E0B">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- EmailJS SDK (for Gmail notifications) -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     SCREEN 0: API SETUP
+══════════════════════════════════════ -->
+<div id="screen-setup" class="screen">
+    <div class="setup-container">
+        <div class="setup-icon">🔑</div>
+        <h2>Setup SaathAI</h2>
+        <p>Enter your Google Gemini API key to activate the AI. Your key is stored only in this browser — never sent anywhere else.</p>
+        <input
+            type="text"
+            id="api-key-input"
+            placeholder="Paste your Gemini API key here (AIza...)"
+            autocomplete="off"
+            spellcheck="false"
+        />
+        <button class="btn-primary" onclick="saveApiKey()">✓ Activate SaathAI</button>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" class="setup-link">
+            Get a free Gemini API key →
+        </a>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 1: LANDING
+══════════════════════════════════════ -->
+<div id="screen-landing" class="screen">
+    <div class="landing-bg"></div>
+    <div class="landing-content">
+
+        <div class="logo-container">
+            <div class="logo-icon">🏛️</div>
+            <div class="logo-text">
+                <h1>SaathAI · தமிழ்நாடு</h1>
+                <span class="logo-hindi">தமிழ்நாடு 38 மாவட்டங்களுக்கான நிவாரண சேவை</span>
+            </div>
+        </div>
+
+        <p class="tagline">Disaster Relief Voice Assistant — All 38 Districts of Tamil Nadu</p>
+        <p class="tagline-ta">யாரும் தனியாக இருக்க வேண்டாம் — 38 மாவட்ட பேரிடர் குரல் சேவை.</p>
+
+        <div class="what-happened">
+            <p class="what-happened-text">Tell us what happened.<br>We will generate your official TN Revenue Relief Petition.</p>
+            <p class="what-happened-ta">என்ன நடந்தது என்று தமிழில் சொல்லுங்கள்.<br>உங்கள் நிவாரண மனுவை நாங்கள் தயாரிக்கிறோம்.</p>
+        </div>
+
+        <div class="entry-buttons">
+            <button class="btn-voice" id="btn-speak-tamil" onclick="startFlow('ta-IN')">
+                <span class="btn-icon">🎤</span>
+                <div>
+                    <span class="btn-label">தமிழில் பேசுங்கள்</span>
+                    <span class="btn-sublabel">Speak in Tamil (All TN Dialects)</span>
+                </div>
+            </button>
+            <button class="btn-voice btn-secondary" id="btn-speak-english" onclick="startFlow('en-IN')">
+                <span class="btn-icon">✍️</span>
+                <div>
+                    <span class="btn-label">Type or Speak</span>
+                    <span class="btn-sublabel">In English</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- ⚡ Buildathon Judge Demo Presets -->
+        <div class="demo-presets-card">
+            <p class="demo-presets-header">⚡ Buildathon Live Demo Switcher — Tap a Persona to Run Instant AI Flow:</p>
+            <div class="demo-presets-grid">
+                <button class="preset-pill" onclick="loadDemoPreset('ramesh')">
+                    <span class="preset-icon">🛍️</span> Ramesh (Flood)
+                </button>
+                <button class="preset-pill" onclick="loadDemoPreset('lakshmi')">
+                    <span class="preset-icon">🌾</span> Lakshmi (PDS)
+                </button>
+                <button class="preset-pill" onclick="loadDemoPreset('selvam')">
+                    <span class="preset-icon">🛣️</span> Selvam (Road)
+                </button>
+                <button class="preset-pill" onclick="loadDemoPreset('kumar')">
+                    <span class="preset-icon">🌉</span> Kumar (Bridge)
+                </button>
+            </div>
+        </div>
+
+        <div class="safe-badge">
+            <span>🔒</span> Safe & Private — Direct TN Revenue (SDRF) Format — No Sign-up Needed
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 2: LISTENING
+══════════════════════════════════════ -->
+<div id="screen-listening" class="screen">
+    <div class="listening-content">
+
+        <div class="listening-header">
+            <p class="listening-instruction-ta" id="listening-ta-text">நான் கேக்கிறேன்...</p>
+            <p class="listening-instruction-en" id="listening-en-text">I am listening...</p>
+        </div>
+
+        <div class="mic-container" onclick="toggleVoiceRecording()" style="cursor:pointer;">
+            <div class="mic-pulse" id="mic-pulse-1"></div>
+            <div class="mic-pulse pulse-2" id="mic-pulse-2"></div>
+            <div class="mic-icon" id="mic-icon">🎤</div>
+        </div>
+
+        <div class="transcript-box">
+            <p id="transcript-text" class="transcript-text">
+                உங்கள் கதை இங்கே தோன்றும்...<br>
+                <small style="opacity:0.5">Your words will appear here...</small>
+            </p>
+        </div>
+
+        <div class="type-fallback">
+            <p>📝 Or type your story below / தட்டச்சு செய்யுங்கள்:</p>
+            <textarea
+                id="manual-input"
+                placeholder="What happened? Tell us in your own words... / உங்கள் வார்த்தைகளில் சொல்லுங்கள்..."
+                rows="4"
+            ></textarea>
+        </div>
+
+        <div class="listening-actions">
+            <button class="btn-stop" onclick="stopAndAnalyze()">
+                ✓ Done — முடிந்தது
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 3: ANALYZING
+══════════════════════════════════════ -->
+<div id="screen-analyzing" class="screen">
+    <div class="analyzing-content">
+        <div class="heart-animation">
+            <div class="heart">❤️</div>
+        </div>
+        <p class="analyzing-text-ta">உங்கள் கதையை புரிந்துகொள்கிறேன்...</p>
+        <p class="analyzing-text-en">Understanding your story with care...</p>
+        <div class="analyzing-dots">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 4: QUESTIONS
+══════════════════════════════════════ -->
+<div id="screen-questions" class="screen">
+    <div class="questions-content" id="questions-content">
+        <!-- Filled dynamically by app.js -->
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 5: SUCCESS
+══════════════════════════════════════ -->
+<div id="screen-success" class="screen">
+    <div class="success-content">
+
+        <div class="success-checkmark">
+            <div class="check-circle">✓</div>
+        </div>
+
+        <h2 class="success-title-ta">உங்கள் கதை பதிவாகிவிட்டது</h2>
+        <h2 class="success-title-en">Your story has been safely recorded</h2>
+
+        <div class="claim-card">
+            <p class="claim-label">உங்கள் Claim Number / Reference ID</p>
+            <p class="claim-number" id="claim-number">---</p>
+            <p class="claim-sublabel">இந்த number-ஐ வைத்திருங்கள் — Screenshot எடுங்கள்</p>
+            <p class="claim-sublabel-en">Keep this number safe — Take a screenshot</p>
+        </div>
+
+        <div class="claim-summary" id="claim-summary">
+            <h4>📋 Recorded Details / பதிவு விவரங்கள்</h4>
+            <p id="summary-text">Loading...</p>
+        </div>
+
+        <div class="success-actions">
+            <button class="btn-primary" onclick="printOfficialSdrfPetition()">📜 Official SDRF Form (Print PDF)</button>
+            <button class="btn-secondary-outline" onclick="listenPetitionTamil()">🔊 கேட்க அழுத்தவும் / Listen</button>
+            <button class="btn-secondary-outline" onclick="resetApp()">← New Claim</button>
+        </div>
+
+        <!-- Notification Status Badges -->
+        <div class="notify-status-row">
+            <div id="sms-status-badge"   class="notify-badge notify-sending">📱 SMS அனுப்புகிறோம்... / Sending SMS...</div>
+            <div id="email-status-badge" class="notify-badge notify-sending">📧 Officer-க்கு அனுப்புகிறோம்... / Sending to Officer...</div>
+        </div>
+
+        <div class="next-steps">
+            <p class="next-steps-title">⚡ மேலும் என்ன செய்யலாம்? / What's Next?</p>
+            <p>• இந்த claim number-ஐ உங்கள் மாவட்ட வருவாய் ஆய்வாளர் (RI) / VAO-விடம் காட்டுங்கள்</p>
+            <p>• Screenshot எடுத்து WhatsApp-ல் save பண்ணுங்கள்</p>
+            <p>• தமிழ்நாடு மாநில பேரிடர் உதவி எண்: <strong>1070</strong> (TN State Control Room)</p>
+            <p>• மாவட்ட ஆட்சியர் கட்டுப்பாட்டு அறை: <strong>1077</strong> (District Control Room)</p>
+            <p>• NDRF / Disaster Relief Toll Free: <strong>1800-103-0009 / 1078</strong></p>
+        </div>
+
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="js/config.js"></script>
+<script src="js/gemini.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/notify.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
