@@ -1227,3 +1227,23 @@ body::before {
   }
 }
 
+/* Professional AI Loader Animation */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Futuristic Silicon Valley AI Quantum Loader Animation */
+@keyframes techySpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.05); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes techyPulseGlow {
+  0%, 100% { opacity: 0.6; filter: drop-shadow(0 0 10px #06B6D4); }
+  50% { opacity: 1; filter: drop-shadow(0 0 25px #6366F1); }
+}
+
+
+
