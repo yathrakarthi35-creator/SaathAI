@@ -193,3 +193,105 @@ ${clusterCount > 1 ? `4. Include a special community alert sentence: "Note: This
 This is to bring to your kind attention that ${name} residing at ${village} (Land Survey No: ${surveyNoStr}) has suffered severe property/inventory damage due to ${traumaType}. The affected citizen sustained heavy loss of ${losses}. ${clusterCount > 1 ? `[Cluster Notice: Total ${clusterCount} petitions filed for Survey No. ${surveyNoStr}]` : ''} This petition is submitted to the District Collectorate for urgent Revenue Inspector (RI) inspection and SDRF relief disbursement.`;
   }
 }
+
+// ── 3. Escalation Claim Generation (Unresolved Issue) ────────
+async function generateEscalationClaim(claimData, followUpNote = '') {
+  const { name, village, surveyNumber, losses, claimNumber } = claimData;
+  const surveyNoStr = surveyNumber || 'N/A';
+
+  const prompt = `Generate an URGENT LEVEL-2 ESCALATION PETITION (தமிழ்நாடு அரசு - மாவட்ட ஆட்சியர் நேரடி மேல்முறையீட்டு மனு) addressed to the District Collector & Head of Department for an UNRESOLVED CITIZEN GRIEVANCE.
+
+Details:
+- Original Claim Ref ID: ${claimNumber}
+- Citizen Name: ${name}
+- Location / Village: ${village}
+- Land / Shop Survey No: ${surveyNoStr}
+- Original Loss / Problem: ${losses}
+- Follow-Up Citizen Note: ${followUpNote || 'Problem remains unresolved despite prior filing. Urgent spot action requested.'}
+
+Requirements:
+1. Address to: "மாவட்ட ஆட்சியர் மற்றும் முதன்மை துறை தலைமை அதிகாரி / District Collector & Head of Department"
+2. Subject: "🚨 [அவசர மேல்முறையீடு / URGENT ESCALATION] தீர்க்கப்படாத மனு ID: ${claimNumber} - உடனடி நடவடிக்கை கோரிக்கை"
+3. Body: A strong 3-4 sentence official escalation petition in Tamil and English stating that initial complaint #${claimNumber} filed for ${name} (Survey No: ${surveyNoStr}) remains UNRESOLVED, fresh photo evidence has been attached, and requesting direct intervention from the District Collectorate / Nodal Officer.
+4. Tone: Formal, urgent, clear, legal register.`;
+
+  try {
+    const text = await callGemini(prompt);
+    return text.trim();
+  } catch (error) {
+    console.error('Escalation claim generation error:', error);
+    return `[🚨 LEVEL-2 URGENT ESCALATION PETITION / அவசர மேல்முறையீட்டு மனு]
+Re: Unresolved Complaint Ref ID: ${claimNumber} (Survey No: ${surveyNoStr})
+Addressed to: District Collectorate & Head of Department
+
+This is an urgent escalation submitted on behalf of ${name} from ${village}. The initial complaint regarding ${losses} (Survey No: ${surveyNoStr}) has NOT been resolved. New photo evidence of the unresolved issue has been submitted. Immediate spot inspection and intervention by the District Collectorate is urgently requested.`;
+  }
+}
+
+// ── 4. AI Evidence Verification & Anti-Fraud Engine ──────────────
+async function verifyEscalationEvidence(claimData, reason, photoAttached = false) {
+  const prompt = `You are an AI Governance Officer verifying an unresolved claim escalation in Tamil Nadu.
+  
+Original Complaint Context:
+- Claim Ref ID: ${claimData.claimNumber}
+- Complainant: ${claimData.name} (${claimData.village}, Survey No: ${claimData.surveyNumber || 'N/A'})
+- Initial Problem Filed: ${claimData.losses}
+- Previous Officer Status: Marked as Resolved ✅
+
+Citizen Reopening Input:
+- Reason Provided by Citizen: "${reason}"
+- New Photo Evidence Uploaded: ${photoAttached ? 'YES (Fresh Photo Attached)' : 'NO (No new photo)'}
+
+Task: Analyze the validity of this reopening request to prevent false complaints, duplicate filings, or accidental clicks while allowing genuine unresolved issues.
+
+Return ONLY a JSON object with this exact structure (no markdown codeblocks):
+{
+  "result": "GENUINE" or "UNCLEAR" or "DUPLICATE_OR_INVALID",
+  "confidenceScore": number (0 to 100),
+  "reasoning_ta": "Short 1-2 sentence explanation in Tamil",
+  "reasoning_en": "Short 1-2 sentence explanation in English",
+  "actionRecommended": "REOPEN_AND_ESCALATE" or "HUMAN_VERIFICATION_QUEUE" or "REJECT_AUTOMATIC_REOPEN"
+}
+
+Rules:
+- "GENUINE" (🟢): Citizen gave a clear specific reason AND/OR uploaded new photo evidence. Recommend REOPEN_AND_ESCALATE.
+- "UNCLEAR" (🟡): Reason is vague or photo missing when reason alone is ambiguous. Recommend HUMAN_VERIFICATION_QUEUE.
+- "DUPLICATE_OR_INVALID" (🔴): Reason is empty, gibberish, or accidental click. Recommend REJECT_AUTOMATIC_REOPEN.`;
+
+  try {
+    const raw = await callGemini(prompt);
+    const parsed = parseGeminiJSON(raw);
+    if (parsed && parsed.result) return parsed;
+  } catch (e) {
+    console.error('Evidence verification error:', e);
+  }
+
+  // Graceful fallback rules: if reason exists & photo attached -> GENUINE; if reason exists -> UNCLEAR; else DUPLICATE_OR_INVALID
+  if (reason && reason.length > 5 && photoAttached) {
+    return {
+      result: 'GENUINE',
+      confidenceScore: 92,
+      reasoning_ta: 'புதிய புகைப்பட சான்று மற்றும் தெளிவான காரணம் சமர்ப்பிக்கப்பட்டுள்ளது. மனு மேல்முறையீட்டிற்கு அனுப்பப்படுகிறது.',
+      reasoning_en: 'Clear reason and fresh photo evidence provided. Sending for Level-2 Escalation.',
+      actionRecommended: 'REOPEN_AND_ESCALATE'
+    };
+  } else if (reason && reason.length > 3) {
+    return {
+      result: 'UNCLEAR',
+      confidenceScore: 65,
+      reasoning_ta: 'சான்று மேலாய்வுக்கு உட்படுத்தப்பட்டு மனித சரிபார்ப்பிற்கு (Human Verification) அனுப்பப்படுகிறது.',
+      reasoning_en: 'Evidence requires human verification by Collectorate Grievance Officer before field visit.',
+      actionRecommended: 'HUMAN_VERIFICATION_QUEUE'
+    };
+  } else {
+    return {
+      result: 'DUPLICATE_OR_INVALID',
+      confidenceScore: 25,
+      reasoning_ta: 'தெளிவான காரணம் அல்லது புதிய சான்று இல்லை. தானியங்கி மேல்முறையீடு செய்ய முடியாது.',
+      reasoning_en: 'Insufficient new evidence. Automatic reopening prevented to avoid redundant field visits.',
+      actionRecommended: 'REJECT_AUTOMATIC_REOPEN'
+    };
+  }
+}
+
+

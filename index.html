@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SaathAI — Autonomous Voice-First Civic AI Engine</title>
+    <meta name="description" content="SaathAI empowers citizens to file SDRF relief claims & 16 grievance categories via voice AI in Tamil and English.">
+    <meta name="theme-color" content="#080C14">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <!-- QRCode JS SDK for Digital Petition Verification Stamp -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     TOP COMMAND HEADER & DISASTER TICKER
+══════════════════════════════════════ -->
+<div class="top-utility-bar">
+    <div class="utility-content">
+        <div class="gov-badge-group">
+            <span class="gov-emblem">⚡</span>
+            <span class="gov-title">SaathAI · CIVIC ENGINE</span>
+            <span class="gov-dept">⚡ Autonomous Voice-First Civic Platform</span>
+        </div>
+        <div class="utility-controls">
+            <span id="user-auth-badge"></span>
+            <div class="font-size-controls">
+                <span class="font-label">Text Size:</span>
+                <button class="font-btn" onclick="changeFontSize(-1)" title="Decrease Text Size">A-</button>
+                <button class="font-btn active" id="font-btn-reset" onclick="changeFontSize(0)" title="Default Text Size">A</button>
+                <button class="font-btn" onclick="changeFontSize(1)" title="Increase Text Size">A+</button>
+            </div>
+            <button class="util-btn" onclick="toggleContrast()" title="High Contrast">🌓 High Contrast</button>
+            <span class="helpline-tag">📞 Helpline: <strong>1070</strong> / <strong>1800-425-5901</strong></span>
+        </div>
+    </div>
+</div>
+
+<div class="emergency-ticker-bar">
+    <div class="ticker-content">
+        <span class="ticker-badge">⚡ LIVE CIVIC CORE</span>
+        <marquee behavior="scroll" direction="left" scrollamount="4">
+            SaathAI Emergency Civic Core is Active | Speak naturally in Tamil or English to generate structured legal petitions & route directly to responsible officers | ₹0 Brokerage Fee
+        </marquee>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 0: API SETUP
+══════════════════════════════════════ -->
+<div id="screen-setup" class="screen">
+    <div class="setup-container">
+        <div class="setup-icon">🔑</div>
+        <h2>Activate SaathAI Core</h2>
+        <p>Enter your Google Gemini API key to power the AI Voice & Petition Engine. Key is saved locally in your browser.</p>
+        <input
+            type="text"
+            id="api-key-input"
+            placeholder="Paste your Gemini API key here (AIza...)"
+            autocomplete="off"
+            spellcheck="false"
+        />
+        <button class="btn-primary" style="width: 100%;" onclick="saveApiKey()">✓ Activate AI Studio</button>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" class="setup-link">
+            Get a free Gemini API key →
+        </a>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 0.5: CITIZEN SMS / EMAIL AUTHENTICATION
+══════════════════════════════════════ -->
+<div id="screen-auth" class="screen">
+    <div class="questions-content" style="max-width: 580px; margin: 0 auto; padding: 32px 20px;">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <div style="font-size: 3rem; margin-bottom: 8px;">🔐</div>
+            <h2 style="color: #FFFFFF; font-weight: 900; font-size: 1.8rem; margin-bottom: 4px;">குடிமக்கள் உள்நுழைவு & சரிபார்ப்பு</h2>
+            <p style="color: var(--gold-light); font-size: 0.98rem; font-weight: 700;">Citizen Identity Verification & SMS / Email Login</p>
+        </div>
+
+        <div style="background: var(--bg-card); backdrop-filter: var(--glass-blur); border: 1.5px solid var(--gold); border-radius: var(--radius-xl); padding: 26px; box-shadow: 0 16px 45px rgba(0, 0, 0, 0.4);">
+            
+            <!-- Auth Mode Switcher Tabs -->
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: 12px;">
+                <button id="tab-sms-btn" class="btn-primary" style="flex: 1; padding: 12px; font-size: 0.9rem;" onclick="switchAuthTab('sms')">📱 Mobile SMS OTP</button>
+                <button id="tab-email-btn" class="btn-secondary-outline" style="flex: 1; padding: 12px; font-size: 0.9rem;" onclick="switchAuthTab('email')">📧 Email Verification</button>
+            </div>
+
+            <!-- Tab 1: SMS OTP -->
+            <div id="auth-tab-sms" style="display: block;">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: 800; color: #FFFFFF; margin-bottom: 8px; font-size: 0.95rem;">
+                        📞 ஆதார் இணைக்கப்பட்ட 10-இலக்க கைபேசி எண் / 10-Digit Aadhaar Mobile:
+                    </label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="tel" id="auth-mobile" placeholder="e.g. 9876543210" maxLength="10" style="flex: 1; padding: 14px; border: 1.5px solid var(--border-cyan); border-radius: var(--radius-md); font-size: 1.1rem; font-weight: 800; color: #FFFFFF; background: rgba(0, 20, 40, 0.7);" />
+                        <button class="btn-primary" style="padding: 0 18px; font-size: 0.9rem; white-space: nowrap;" onclick="sendSmsOtp()">Get OTP Code</button>
+                    </div>
+                </div>
+
+                <div id="otp-status-msg" style="margin-bottom: 14px;"></div>
+
+                <div id="otp-input-group" style="display: none; background: rgba(16, 185, 129, 0.1); border: 1.5px solid #10B981; border-radius: var(--radius-md); padding: 18px; margin-bottom: 16px;">
+                    <label style="display: block; font-weight: 800; color: #A7F3D0; margin-bottom: 8px; font-size: 0.95rem;">
+                        🔑 Enter 4-Digit SMS OTP Code (வந்த OTP எண்):
+                    </label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="auth-otp" placeholder="4-digit OTP" maxLength="4" style="flex: 1; padding: 14px; border: 1.5px solid #10B981; border-radius: var(--radius-sm); font-size: 1.2rem; font-weight: 900; letter-spacing: 4px; text-align: center; color: #FFFFFF; background: rgba(0, 30, 20, 0.8);" />
+                        <button class="btn-primary" style="background: linear-gradient(135deg, #10B981, #059669); padding: 0 22px; font-size: 1rem;" onclick="verifySmsOtp()">Verify & Enter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Email & Gmail Login -->
+            <div id="auth-tab-email" style="display: none;">
+                <!-- Google / Gmail One-Tap Sign In -->
+                <button class="btn-primary" style="width: 100%; background: #FFFFFF; color: #0F172A; border: 1.5px solid #CBD5E1; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 800; padding: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" onclick="loginWithGoogleGmail()">
+                    <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+                    <span>Sign in with Google / Gmail</span>
+                </button>
+
+                <div style="text-align: center; margin-bottom: 16px; color: var(--text-muted); font-size: 0.85rem; font-weight: 700;">
+                    ── OR ENTER GMAIL / EMAIL ADDRESS ──
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: 800; color: #FFFFFF; margin-bottom: 8px; font-size: 0.95rem;">
+                        📧 Citizen Gmail Address / உங்கள் மின்னஞ்சல் முகவரி:
+                    </label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="email" id="auth-email" placeholder="e.g. Ramesh.cuddalore@gmail.com" style="flex: 1; padding: 14px; border: 1.5px solid var(--border-cyan); border-radius: var(--radius-md); font-size: 1rem; font-weight: 700; color: #FFFFFF; background: rgba(0, 20, 40, 0.7);" />
+                        <button class="btn-primary" style="padding: 0 18px; font-size: 0.9rem; white-space: nowrap;" onclick="sendEmailVerification()">Send Code</button>
+                    </div>
+                </div>
+
+                <div id="email-status-msg" style="margin-bottom: 14px;"></div>
+
+                <div id="email-otp-group" style="display: none; background: rgba(6, 182, 212, 0.1); border: 1.5px solid var(--cyan); border-radius: var(--radius-md); padding: 18px; margin-bottom: 16px;">
+                    <label style="display: block; font-weight: 800; color: #CFFAFE; margin-bottom: 8px; font-size: 0.95rem;">
+                        🔑 Enter Verification Code (மின்னஞ்சல் குறியீடு):
+                    </label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="auth-email-otp" placeholder="4-digit code" maxLength="4" style="flex: 1; padding: 14px; border: 1.5px solid var(--cyan); border-radius: var(--radius-sm); font-size: 1.2rem; font-weight: 900; letter-spacing: 4px; text-align: center; color: #FFFFFF; background: rgba(0, 30, 40, 0.8);" />
+                        <button class="btn-primary" style="padding: 0 22px; font-size: 1rem;" onclick="verifyEmailOtp()">Verify & Enter</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 1: LANDING DASHBOARD
+══════════════════════════════════════ -->
+<div id="screen-landing" class="screen">
+    <div class="landing-content">
+
+        <div class="logo-container">
+            <div class="logo-icon">🚀</div>
+            <div class="logo-text">
+                <h1>SaathAI Core</h1>
+                <span class="logo-hindi">Autonomous Voice-First Emergency Relief & Civic Grievance Platform</span>
+            </div>
+        </div>
+
+        <p class="tagline">Autonomous Voice-First Civic AI & Emergency Relief Engine</p>
+        <p class="tagline-ta">யாரும் தனியாக இருக்க வேண்டாம் — 38 மாவட்ட பேரிடர் & குறைதீர்ப்பு குரல் AI சேவை.</p>
+
+        <!-- Stat Counter Grid -->
+        <div class="metrics-row">
+            <div class="metric-card">
+                <span class="metric-num">38</span>
+                <span class="metric-label">Districts Covered</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-num">&lt; 30s</span>
+                <span class="metric-label">Petition Gen Time</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-num">16</span>
+                <span class="metric-label">Grievance Sectors</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-num">₹0</span>
+                <span class="metric-label">Brokerage Fee</span>
+            </div>
+        </div>
+
+        <div class="what-happened">
+            <p class="what-happened-text">Speak or describe your story.<br>Gemini AI generates your official petition & routes to officers.</p>
+            <p class="what-happened-ta">என்ன நடந்தது என்று தமிழில் சொல்லுங்கள்.<br>உங்கள் மனுவை தயாரித்து துறை அதிகாரிக்கு அனுப்புகிறோம்.</p>
+        </div>
+
+        <div class="entry-buttons">
+            <button class="btn-voice" id="btn-speak-tamil" onclick="startFlow('ta-IN')">
+                <span class="btn-icon">🎤</span>
+                <div>
+                    <span class="btn-label">தமிழில் பேசுங்கள்</span>
+                    <span class="btn-sublabel">Speak in Tamil (All Dialects Supported)</span>
+                </div>
+            </button>
+            <button class="btn-voice btn-secondary" id="btn-speak-english" onclick="startFlow('en-IN')">
+                <span class="btn-icon">✍️</span>
+                <div>
+                    <span class="btn-label">Type or Speak</span>
+                    <span class="btn-sublabel">In English</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- 🔍 AI Verification & Escalation Studio Card -->
+        <div style="width: 100%; margin: 4px 0;">
+            <button class="btn-voice" style="background: linear-gradient(135deg, #4F46E5, #3730A3); border: 1.5px solid #818CF8; width: 100%; justify-content: center; gap: 14px; box-shadow: 0 10px 30px rgba(79, 70, 229, 0.4);" onclick="openFollowUpScreen()">
+                <span class="btn-icon">🔍</span>
+                <div style="text-align: left;">
+                    <span class="btn-label" style="color: #FFFFFF;">மனு நிலை அறிதல் & மேல்முறையீடு</span>
+                    <span class="btn-sublabel" style="color: #C7D2FE;">Check Claim & Escalate Unresolved Issues</span>
+                </div>
+            </button>
+        </div>
+
+        <div class="safe-badge">
+            <span>🔒</span> Safe & Encrypted — Automatic Officer Routing — No Paperwork Required
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 1.5: FOLLOW-UP & ESCALATION HUB
+══════════════════════════════════════ -->
+<div id="screen-followup" class="screen">
+    <div class="questions-content" style="max-width: 620px; margin: 0 auto; padding: 32px 20px;">
+
+        <div style="text-align: center; margin-bottom: 24px;">
+            <div style="font-size: 3.2rem; margin-bottom: 8px;">🔄</div>
+            <h2 style="color: #FFFFFF; font-weight: 900; font-size: 1.8rem; margin-bottom: 4px;">மனு நிலை & மேல்முறையீடு ஆய்வு</h2>
+            <p style="color: var(--cyan); font-size: 0.98rem; font-weight: 700;">AI Claim Verification & Level-2 Escalation Protocol</p>
+        </div>
+
+        <!-- Claim Selector Box -->
+        <div style="background: var(--bg-card); backdrop-filter: var(--glass-blur); border: 1.5px solid var(--border-cyan); border-radius: var(--radius-lg); padding: 22px; margin-bottom: 24px; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);">
+            <label style="display: block; font-weight: 800; color: #F8FAFC; margin-bottom: 10px; font-size: 0.98rem;">
+                Enter Reference Claim ID / Claim Number:
+            </label>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="followup-claim-id" placeholder="e.g. SAI-2026-10293" style="flex: 1; padding: 14px; border: 1.5px solid var(--border-cyber); border-radius: var(--radius-md); font-size: 1.05rem; font-weight: 800; color: #FFFFFF; font-family: monospace; background: rgba(8, 12, 20, 0.7);" />
+                <button class="btn-primary" style="padding: 0 22px; font-size: 0.95rem;" onclick="verifyClaimForFollowUp()">Verify</button>
+            </div>
+            <div id="recent-claims-list" style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;"></div>
+        </div>
+
+        <!-- Verification Active Card -->
+        <div id="followup-card" style="display: none; background: var(--bg-card); backdrop-filter: var(--glass-blur); border: 2px solid #818CF8; border-radius: var(--radius-xl); padding: 26px; box-shadow: 0 16px 45px rgba(129, 140, 248, 0.25);">
+            <div style="background: rgba(79, 70, 229, 0.15); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px; border-left: 5px solid #818CF8;">
+                <span style="font-size: 0.88rem; color: #C7D2FE; font-weight: 800;">Verified Claim Details:</span>
+                <div id="followup-claim-details" style="color: #FFFFFF; font-weight: 900; font-size: 1.15rem; margin-top: 4px;"></div>
+            </div>
+
+            <!-- Big Question Card -->
+            <div style="text-align: center; margin-bottom: 24px; background: rgba(245, 158, 11, 0.12); border: 1.5px solid var(--amber); border-radius: var(--radius-lg); padding: 20px;">
+                <h3 style="color: #FDE68A; font-size: 1.2rem; font-weight: 900; margin-bottom: 6px;">
+                    🤔 உங்கள் பிரச்சனை அதிகாரிகளால் தீர்க்கப்பட்டுவிட்டதா?
+                </h3>
+                <p style="color: #FCD34D; font-size: 0.95rem; margin: 0; font-weight: 600;">
+                    Has your problem been resolved by the government officer?
+                </p>
+            </div>
+
+            <!-- Resolution Buttons -->
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                <button class="btn-primary" style="background: linear-gradient(135deg, #10B981, #059669); border: none; padding: 18px; font-size: 1.05rem; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: 12px;" onclick="confirmClaimResolved()">
+                    <span style="font-size: 1.4rem;">✅</span>
+                    <div style="text-align: left;">
+                        <div style="font-weight: 900;">ஆம், பிரச்சனை தீர்க்கப்பட்டது!</div>
+                        <div style="font-size: 0.84rem; opacity: 0.9;">Yes, Problem Solved — Close Claim</div>
+                    </div>
+                </button>
+
+                <button class="btn-primary" style="background: linear-gradient(135deg, #EF4444, #DC2626); border: none; padding: 18px; font-size: 1.05rem; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: 12px;" onclick="showEscalationForm()">
+                    <span style="font-size: 1.4rem;">🚨</span>
+                    <div style="text-align: left;">
+                        <div style="font-weight: 900;">இல்லை, தீரவில்லை — மேல்முறையீடு செய்!</div>
+                        <div style="font-size: 0.84rem; opacity: 0.9;">No, NOT Solved — Escalate to Collectorate with Evidence</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Escalation Input Area -->
+            <div id="escalation-input-area" style="display: none; margin-top: 24px; border-top: 2px dashed rgba(239, 68, 68, 0.4); padding-top: 20px;">
+                <div style="background: rgba(79, 70, 229, 0.15); border: 1.5px solid #818CF8; border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px;">
+                    <label style="display: block; font-weight: 800; color: #C7D2FE; font-size: 0.98rem; margin-bottom: 6px;">
+                        🗣️ AI: "பிரச்சனை ஏன் இன்னும் தீரவில்லை என்று விளக்குங்கள் / Explain why problem is still unresolved" <span style="color: #EF4444;">*</span>
+                    </label>
+                    <textarea id="escalation-note" placeholder="e.g. 5 நாட்கள் ஆகியும் வடிகால் நீர் வடியவில்லை..." rows="3" style="width: 100%; padding: 12px; border: 1.5px solid var(--border-cyber); border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 600; font-family: var(--font); background: rgba(8, 12, 20, 0.7); color: #FFFFFF;"></textarea>
+                </div>
+
+                <div style="background: rgba(239, 68, 68, 0.12); border: 1.5px solid #F87171; border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px;">
+                    <h4 style="color: #FECDD3; margin: 0 0 4px 0; font-size: 0.98rem; font-weight: 800;">
+                        📸 AI: "தற்போதைய புகைப்படம் / வீடியோ பதிவேற்றுங்கள் / Upload current photo or video"
+                    </h4>
+                </div>
+
+                <div id="escalation-photo-area" style="border: 2.5px dashed #EF4444; background: rgba(239, 68, 68, 0.08); border-radius: var(--radius-md); padding: 20px; text-align: center; cursor: pointer; margin-bottom: 16px;" onclick="document.getElementById('escalation-photo-input').click()">
+                    <span style="font-size: 2.4rem;">📸</span>
+                    <p style="margin: 8px 0 0 0; color: #F87171; font-weight: 800; font-size: 1rem;">Tap to take/upload current photo or video</p>
+                    <input type="file" id="escalation-photo-input" accept="image/*,video/*" style="display: none;" onchange="onEscalationPhotoSelected(this)" />
+                </div>
+
+                <div id="escalation-photo-preview" style="display: none; margin-bottom: 16px; text-align: center;">
+                    <img id="escalation-preview-img" style="max-width: 100%; max-height: 200px; border-radius: var(--radius-md); border: 2px solid #EF4444;" />
+                    <p id="escalation-preview-name" style="color: #6EE7B7; font-weight: 800; font-size: 0.9rem; margin-top: 6px;"></p>
+                </div>
+
+                <button class="btn-primary" style="width: 100%; background: linear-gradient(135deg, #DC2626, #991B1B); padding: 18px; font-size: 1.1rem;" onclick="submitEscalationClaim()">
+                    🔍 AI சான்று சரிபார்ப்பு & ஆட்சியர் மேல்முறையீடு / Submit for Verification
+                </button>
+            </div>
+
+        </div>
+
+        <div style="text-align: center; margin-top: 24px;">
+            <button class="btn-secondary-outline" onclick="showScreen('screen-landing')">← Back to Dashboard</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 2: LISTENING STUDIO
+══════════════════════════════════════ -->
+<div id="screen-listening" class="screen">
+    <div class="listening-content">
+
+        <div class="listening-header">
+            <p class="listening-instruction-ta" id="listening-ta-text">நான் கேட்கிறேன்...</p>
+            <p class="listening-instruction-en" id="listening-en-text">I am listening...</p>
+        </div>
+
+        <div class="mic-container" onclick="toggleVoiceRecording()" style="cursor:pointer;">
+            <div class="mic-pulse" id="mic-pulse-1"></div>
+            <div class="mic-pulse pulse-2" id="mic-pulse-2"></div>
+            <div class="mic-icon" id="mic-icon">🎤</div>
+        </div>
+
+        <div class="transcript-box">
+            <p id="transcript-text" class="transcript-text">
+                Your words will appear here...<br>
+                <small style="opacity:0.6; font-weight:500;">உங்கள் கதை இங்கே தோன்றும்...</small>
+            </p>
+        </div>
+
+        <div class="type-fallback">
+            <p>📝 Or type your story below / தட்டச்சு செய்யுங்கள்:</p>
+            <textarea
+                id="manual-input"
+                placeholder="What happened? Tell us in your own words... / உங்கள் வார்த்தைகளில் சொல்லுங்கள்..."
+                rows="4"
+            ></textarea>
+        </div>
+
+        <div class="listening-actions" style="display: flex; gap: 14px; justify-content: center; width: 100%;">
+            <button class="btn-secondary-outline" style="flex: 1; padding: 16px;" onclick="resetApp()">
+                ← Back
+            </button>
+            <button class="btn-stop" style="flex: 2;" onclick="stopAndAnalyze()">
+                ✓ Done — Analyze Story
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 3: ANALYZING
+══════════════════════════════════════ -->
+<div id="screen-analyzing" class="screen">
+    <div class="analyzing-content">
+        <div class="heart-animation">
+            <div class="heart">✨</div>
+        </div>
+        <p class="analyzing-text-ta">உங்கள் கதையை புரிந்துகொள்கிறேன்...</p>
+        <p class="analyzing-text-en">Understanding your story with care...</p>
+        <div class="analyzing-dots">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 4: UNIFIED SINGLE-PAGE QUESTIONS FORM
+══════════════════════════════════════ -->
+<div id="screen-questions" class="screen">
+    <div class="questions-content" id="questions-content">
+        <!-- Rendered dynamically as single-page form by app.js -->
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 5: SUCCESS & CLAIM RESULT
+══════════════════════════════════════ -->
+<div id="screen-success" class="screen">
+    <div class="success-content">
+
+        <div class="success-checkmark">
+            <div class="check-circle">✓</div>
+        </div>
+
+        <h2 class="success-title-ta">உங்கள் கதை பதிவாகிவிட்டது</h2>
+        <h2 class="success-title-en">Your claim has been safely generated</h2>
+
+        <div class="claim-card">
+            <p class="claim-label">Your Reference Claim ID Number</p>
+            <p class="claim-number" id="claim-number">---</p>
+            <p class="claim-sublabel">Keep this claim number safe for tracking & SMS updates</p>
+
+            <!-- Digital QR Code & Verification Stamp Block -->
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed rgba(16, 185, 129, 0.4); display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;">
+                <div id="qrcode-container" style="background:#FFFFFF; padding:8px; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"></div>
+                <div style="text-align: left; max-width: 260px;">
+                    <span style="font-size: 0.78rem; color: #10B981; font-weight: 800; display: block;">🔒 DIGITAL VERIFICATION STAMP:</span>
+                    <span id="qr-hash-stamp" style="font-size: 0.72rem; color: #CBD5E1; font-family: monospace; word-break: break-all;">SHA256: 8f9a2e1c4b7d301...</span>
+                    <span style="font-size: 0.75rem; color: #94A3B8; display: block; margin-top: 4px;">Scannable by Revenue Inspectors for instant verification</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="claim-summary" id="claim-summary" style="background: var(--bg-card); backdrop-filter: var(--glass-blur); border: 1.5px solid var(--border-cyan); border-radius: var(--radius-lg); padding: 22px; margin-bottom: 24px; text-align: left;">
+            <h4 style="color: #FFFFFF; font-weight: 800; font-size: 1.1rem; margin-bottom: 10px;">📋 Generated Petition Summary</h4>
+            <p id="summary-text" style="color: var(--text-soft); font-size: 0.98rem; line-height: 1.6;">Loading...</p>
+        </div>
+
+        <div class="success-actions">
+            <button class="btn-primary" style="padding: 18px; font-size: 1.1rem;" onclick="printOfficialSdrfPetition()">📜 Official Petition Document (PDF)</button>
+            <button class="btn-secondary-outline" onclick="listenPetitionTamil()">🔊 Listen Audio Version</button>
+            <button class="btn-secondary-outline" onclick="resetApp()">← Start New Claim</button>
+        </div>
+
+        <!-- Status Badges -->
+        <div class="notify-status-row">
+            <div id="sms-status-badge"   class="notify-badge notify-sending">📱 Dispatching SMS...</div>
+            <div id="email-status-badge" class="notify-badge notify-sending">📧 Routing to Officer...</div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     OFFICIAL FOOTER
+══════════════════════════════════════ -->
+<footer class="official-gov-footer">
+    <div class="footer-container">
+        <div class="footer-col">
+            <div class="footer-emblem-title">
+                <span style="font-size: 1.8rem;">🚀</span>
+                <div>
+                    <h4>SaathAI Core</h4>
+                    <p>Autonomous Voice-First Civic AI Engine</p>
+                </div>
+            </div>
+            <p class="footer-desc">
+                Autonomous voice-first civic AI platform powered by Google Gemini 2.0 Flash, enabling citizens across 38 districts to instantly convert spoken stories into structured legal petitions with automated officer routing.
+            </p>
+        </div>
+
+        <div class="footer-col">
+            <h4>📞 Emergency Helplines</h4>
+            <ul class="footer-links">
+                <li>• State Control Room: <strong>1070</strong></li>
+                <li>• District Collectorate: <strong>1077</strong></li>
+                <li>• Grievance Toll-Free: <strong>1800-425-5901</strong></li>
+                <li>• TANGEDCO Electricity: <strong>1912</strong></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>🔒 Architecture & Stack</h4>
+            <div class="compliance-badges">
+                <span class="compliance-tag">✓ Aadhaar Verified Mobile Portal</span>
+                <span class="compliance-tag">✓ Zero Paperwork Intake</span>
+                <span class="compliance-tag">✓ Direct Officer Routing</span>
+                <span class="compliance-tag">✓ Level-2 Escalation Protocol</span>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 SaathAI Core — Autonomous Voice-First Civic AI Engine. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="js/config.js"></script>
+<script src="js/gemini.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/notify.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

@@ -1,6 +1,6 @@
-# 📚 SaathAI Documentation Hub
-
-This directory contains all strategic, architectural, and presentation assets for SaathAI (Team 107 - Technospartens).
+# 🏛️ SaathAI (साथ · Together)
+### Autonomous Voice-First Civic AI & Emergency Relief Engine
+*Deployed across all 38 Districts of Tamil Nadu*
 
 ## 📄 Key Documents
 

@@ -75,7 +75,15 @@ When success screen appears:
 2. Show the SMS notification: *"Confirmation SMS to his phone."*
 3. Show the email tab: *"And the Revenue Officer gets the full complaint — with photo evidence — in their inbox. Right now."*
 
+### Step 6 — Show Claim Verification & Level-2 Escalation
+1. Click **"மனு நிலை & மேல்முறையீடு / Check & Escalate"** on the home screen.
+2. Select Ramesh's Claim `#SAI-2026-10293`.
+3. Point out: *"AI contacts Ramesh and asks: 'Has your problem been solved by the officer?'"*
+4. Click **"No, NOT Solved"** → Upload a fresh photo of the unresolved issue.
+5. Click **"File Collector Escalation"** → *"Gemini generates a Level-2 Escalation Petition and resends the ticket with fresh photo evidence directly to the District Collectorate!"*
+
 ---
+
 
 ## ❓ Judge Questions — Prepared Answers
 

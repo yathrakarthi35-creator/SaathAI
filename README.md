@@ -1,7 +1,7 @@
 # 🏛️ SaathAI (साथ · Together)
-### World's First Trauma-Informed Governance AI for Disaster Relief
-**Build with AI: Code for Communities | Institutions Track — Team 107 (Technospartens)**
+### Autonomous Voice-First Civic AI & Emergency Relief Engine
 *Deployed across all 38 Districts of Tamil Nadu*
+
 
 ---
 
@@ -108,20 +108,23 @@ flowchart LR
 
 | Step | What Happens | Component | Status |
 | :---: | :--- | :--- | :---: |
-| 1 | Tamil voice → real-time text transcript | `voice.js` · Web Speech API | ✅ Live |
-| 2 | Gemini analyzes distress (Low/Mod/High/Severe) + bilingual empathy | `gemini.js` → Gemini 1.5 Flash | ✅ Live |
+| 1 | Tamil/English voice → real-time text transcript | `voice.js` · Web Speech API | ✅ Live |
+| 2 | Gemini analyzes distress (Low/Mod/High/Severe) + problem category + bilingual empathy | `gemini.js` → Gemini 2.0 / 2.5 / 1.5 Flash | ✅ Live |
 | 3 | UI palette, font size & voice mode adapt to distress score | `app.js` adaptive state machine | ✅ Live |
-| 4 | 5-question guided intake: name, phone, village, losses, photo | `app.js` Q&A flow | ✅ Live |
-| 5 | Gemini drafts formal SDRF Annexure-IV legal petition | `gemini.js` → Gemini 1.5 Flash | ✅ Live |
-| 6 | Unique Claim ID issued (SAI-2026-XXXXX) | `app.js` | ✅ Live |
-| 7 | SMS confirmation sent to complainant's phone | `notify.js` → MSG91 API | ✅ Live |
-| 8 | Full complaint + photo emailed to Revenue Officer | `notify.js` → EmailJS / Gmail | ✅ Live |
+| 4 | 5-question guided intake: name, phone, village, losses, photo (with Back navigation) | `app.js` Q&A flow | ✅ Live |
+| 5 | Gemini drafts formal SDRF Annexure-IV or department petition | `gemini.js` → Gemini Flash Multi-Model | ✅ Live |
+| 6 | AI Smart Officer Routing assigns petition to specific department (PWD, TANGEDCO, PDS, etc.) | `config.js` officer matrix | ✅ Live |
+| 7 | Unique Claim ID issued (SAI-2026-XXXXX) | `app.js` | ✅ Live |
+| 8 | SMS confirmation sent to complainant's phone | `notify.js` → MSG91 API | ✅ Live |
+| 9 | Full complaint + photo emailed to specific department officer | `notify.js` → EmailJS / Gmail | ✅ Live |
+| 10 | **Follow-Up & Escalation**: AI verifies problem resolution; if unresolved, re-files with fresh photo evidence to District Collector | `app.js` & `notify.js` Level-2 Escalation | ✅ Live |
+
 
 ### The Hard Part — Solved
 
 > *The hardest engineering challenge: getting Gemini to reliably return structured distress-level JSON from emotionally charged Tamil voice input, then having that single score drive the entire UI dynamically.*
 
-- Gemini returns a 7-field JSON object (`distressLevel`, `emotions`, `traumaType`, `urgency`, `simplify`, `empathyMessage_ta`, `empathyMessage_en`) from free-form Tamil speech
+- Gemini returns a 9-field JSON object (`distressLevel`, `emotions`, `traumaType`, `urgency`, `simplify`, `detectedDistrict`, `problemType`, `empathyMessage_ta`, `empathyMessage_en`) from free-form Tamil speech
 - At **`severe` distress**: UI shifts to a crisis colour palette, every question is auto-read aloud in Tamil, primary button is enlarged — all driven by the AI's output
 - **Fallback chain**: if Gemini JSON is malformed, `parseGeminiJSON()` strips markdown fences → retries parse → defaults to `high` distress before graceful degradation — citizens are never stranded
 
@@ -147,10 +150,10 @@ flowchart LR
 
 Remove Gemini and the product breaks in two critical ways:
 
-**1 — Trauma Scoring Engine** (`gemini.js` → `analyzeTrauma()`):
-Converts unstructured emotional Tamil speech into structured JSON distress data. Without this, the adaptive UI has no signal to adapt to — it becomes a static form identical to what citizens already abandon.
+**1 — Trauma & Intent Engine** (`gemini.js` → `analyzeTrauma()`):
+Converts unstructured emotional Tamil speech into structured JSON distress data and maps the issue to 1 of 16 civic problem categories. Without this, the adaptive UI has no signal to adapt to — it becomes a static form identical to what citizens already abandon.
 
-**2 — SDRF Petition Drafter** (`gemini.js` → `generateFormalClaim()`):
+**2 — SDRF & Civic Petition Drafter** (`gemini.js` → `generateFormalClaim()`):
 Converts spoken loss descriptions into formal, district-collector-addressed legal language — the specific register that government offices actually process. Without Gemini, this is impossible from voice alone.
 
 ### Real Engineering Trade-offs Made
@@ -161,7 +164,7 @@ Converts spoken loss descriptions into formal, district-collector-addressed lega
 | Frontend | Vanilla HTML/CSS/JS | React / Next.js | Zero build step — demo works on any machine instantly |
 | SMS | MSG91 (India DLT-compliant) | Twilio | Lower India cost · pre-approved DLT sender IDs |
 | Email | EmailJS (browser SDK) | Nodemailer backend | No backend server needed — single static HTML file |
-| AI model | `gemini-1.5-flash` | `gemini-pro` | Faster response · free tier · lower latency for voice UX |
+| AI Model Chain | `gemini-2.0-flash` (Primary) | `gemini-pro` | Ultra-fast response · free tier · fallback to 2.5-flash / 1.5-flash |
 
 ### Gemini Prompt Engineering
 
@@ -181,21 +184,26 @@ generationConfig: { temperature: 0.4, maxOutputTokens: 1024 }
 flowchart TD
     A(["🗣️ Citizen Speaks Tamil\n(voice, any dialect — zero typing)"])
     A --> B["🎤 Web Speech API\nSpeechRecognition Engine"]
-    B --> C["🤖 Gemini 1.5 Flash\nTrauma & Empathy Engine"]
+    B --> C["🤖 Gemini 2.0 / 2.5 / 1.5 Flash\nTrauma & Empathy Engine"]
 
-    C --> D{{Distress Level Detected}}
+    C --> D{{Distress Level & Category Classifier}}
     D -->|"🟢 Low"| E[Standard UI]
     D -->|"🟡 Moderate"| F[Warm Empathy UI]
     D -->|"🔴 High"| G[High-Support UI]
     D -->|"💔 Severe"| H[Crisis UI + Voice Auto-Reads All]
 
     E & F & G & H --> I["📋 5-Step Guided Questions\nName · Phone · Village · Losses · Photo"]
-    I --> J["📄 Gemini SDRF Petition Generator\nFormal Tamil Nadu Revenue Annexure-IV"]
-    J --> K(["✅ Claim ID: SAI-2026-XXXXX"])
+    I --> J["🏛️ Smart Officer & SLA Routing\n16 Problem Domains + Strict Target Mapping"]
+    J --> K["📐 Land Survey Cluster Engine\nNormalises Survey No. & Aggregates Merchant Petitions"]
+    K --> L["📄 Gemini SDRF & Civic Petition Generator\nFormal Tamil Nadu Revenue / Dept Petition"]
+    L --> M(["✅ Claim ID: SAI-2026-XXXXX"])
 
-    K --> L["📱 MSG91 SMS → Complainant's Mobile"]
-    K --> M["📧 EmailJS Gmail → Revenue Officer"]
-    K --> N["📸 Photo Evidence Embedded in Email"]
+    M --> N["📱 MSG91 SMS → Complainant's Mobile"]
+    M --> O["📧 EmailJS Gmail → Department Officer"]
+    M --> P["📸 Photo Evidence Embedded in Email"]
+
+    M -.-> Q["🔄 Claim Verification & Escalation Check"]
+    Q -->|"Unresolved"| R["🚨 Level-2 Collector Escalation Engine\nRe-files to District Collectorate"]
 ```
 
 ---
