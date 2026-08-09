@@ -1,0 +1,22 @@
+{
+  "name": "saathai",
+  "version": "1.0.0",
+  "description": "SaathAI - Autonomous Voice-First Civic AI Engine",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static site - no build required'",
+    "lint": "echo 'No linter configured'"
+  },
+  "keywords": [
+    "civic-ai",
+    "voice-first",
+    "tamil",
+    "governance"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
